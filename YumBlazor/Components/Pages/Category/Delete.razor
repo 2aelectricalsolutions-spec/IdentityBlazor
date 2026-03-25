@@ -1,0 +1,65 @@
+﻿@page "/category/delete/{id:int}"
+@inject ICategoryServices _CategoryServices;
+@inject NavigationManager NavigationManager;
+<h3>Delete Categoria</h3>
+
+<div>
+
+
+    <dl class="row">
+        <dt class="col-sm-2">
+            <lable for="Id">CatgoriaId</lable>
+        </dt>
+        <dd class="col-sm-8">
+            <lable for="Id">@categoriaToDelete.CategoryId</lable>
+        </dd>
+        <dt class="col-sm-2">
+            <lable for="name">CatgoriaName</lable>
+        </dt>
+        <dd class="col-sm-2">
+            <lable for="Id">@categoriaToDelete.Name</lable>
+        </dd>
+
+    </dl>
+</div>
+<button class="btn btn-primary m-3  style" width:200px" @onclick="HandleDelete">delete</button>
+<p class=" text-success">@(IsProcessing is true ? "Processing..." : "")</p>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+    private Category categoriaToDelete { get; set; } = new();
+    public bool IsProcessing { get; set; }
+    protected override async Task OnInitializedAsync()
+    {
+
+        await Task.Delay(50);
+        await CatetogoryById();
+
+
+    }
+
+    private async Task CatetogoryById()
+    {
+        categoriaToDelete = await _CategoryServices.GetCategoryById(id);
+    }
+    private async Task HandleDelete()
+    {
+        IsProcessing = true;
+        await Task.Delay(1000);
+        await CatetogoryDelete();
+        NavigateToCategoryList();
+        IsProcessing = false;
+        
+    }
+
+    private async Task CatetogoryDelete()
+    {
+        await _CategoryServices.DeleteCategory(id);
+    }
+    private void NavigateToCategoryList()
+    {
+        NavigationManager.NavigateTo("/Category/CategoryList");
+    }
+
+}

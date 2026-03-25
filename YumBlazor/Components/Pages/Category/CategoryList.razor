@@ -1,0 +1,89 @@
+﻿@page "/Category/CategoryList"
+@inject ICategoryServices _CategoryServices;
+@inject NavigationManager navegationManeger;
+<h3>CategoryList</h3>
+
+
+
+@if (IsLoading)
+{
+   @*  <div class="position-absolute w-7 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="~/images/" alt="loading" />
+    </div> *@
+  
+
+    <div class=" Loading-bar-container">
+        <progress class="progress is-small is-primary" max="100">5%</progress>
+    </div>
+    
+
+}
+else
+{
+    <div class="col-1 text-center">
+        <button class="btn btn-sm btn-secondary" @onclick="AddNew">Add new Category</button>
+   </div>
+    <hr />
+   
+
+    <table class="table table-striped table-bordered ">
+        <thead>
+            <tr>
+                <th>
+                    <lable for="Id">CatgoriaId</lable>
+                </th>
+                <th>
+                    <lable for="name">Nombre Categoria</lable>
+                </th>
+            </tr>
+
+        </thead>
+        <tbody>
+            @foreach (var item in Index)
+            {
+                <tr>
+                    <td>
+                        @item.CategoryId
+                    </td>
+                    <td>
+                        @item.Name
+                    </td>
+                    <td>
+                        <a href="/Category/Edit" asp-route-id="@item.CategoryId">Edit</a> |
+                        <a href="/Category/Detail/@item.CategoryId">Details</a> |
+                        <a href="/Category/Delete/@item.CategoryId">Delete</a>
+                    </td>
+                </tr>                                                                                                               
+            }
+        </tbody>
+    </table>
+}
+
+
+
+@code {
+    public bool IsLoading{ get; set; }
+    public IEnumerable<Category> Index { get; set; } = new List<Category>();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        IsLoading = true;
+        await Task.Delay(1000);
+        await LoadCategories();
+        IsLoading = false;
+    }
+    private async Task LoadCategories()
+    {
+        // await Task.Run(() =>
+        // {
+        //     Index = CategoryServices.GetCategories().ToList() ;
+        // });
+        Index = await _CategoryServices.GetCategories();
+    }
+
+    private void AddNew()
+    {
+        navegationManeger.NavigateTo($"Category/Create");
+    }
+}

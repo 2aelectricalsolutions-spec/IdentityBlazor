@@ -1,0 +1,73 @@
+﻿@page "/category/detail/{id:int}"
+@inject ICategoryServices _CategoryServices;
+<h3>Detail</h3>
+<hr />
+@if (IsLoading)
+{
+   @*  <div class="position-absolute w-7 h-75 d-flex flex-column align-items-center bg-white justify-content-center">
+        <img src="~/images/" alt="loading" />
+    </div> *@
+  
+
+    <div class=" Loading-bar-container">
+        <progress class="progress is-small is-primary" max="100">5%</progress>
+    </div>
+    
+
+}
+else
+{
+    <div>
+
+
+        <dl class="row">
+            <dt class="col-sm-2">
+                <lable for="Id">CatgoriaId</lable>
+            </dt>
+            <dd class="col-sm-8">
+                <lable for="Id">@categoriaById.CategoryId</lable>
+            </dd>
+            <dt class="col-sm-2">
+                <lable for="name">CatgoriaName</lable>
+            </dt>
+            <dd class="col-sm-2">
+                <lable for="Id">@categoriaById.Name</lable>
+            </dd>
+
+        </dl>
+    </div>
+   
+    @* <a class="btn btn-primary" href=" /Category/CategoryList" role="button">Back to category list</a> *@
+    <p><a href="/Category/CategoryList" class="link-underline-primary">Back to Category List</a></p>
+
+                     
+                 
+    
+       
+    
+}
+
+
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+    private Category categoriaById { get; set; }=new();
+    public bool IsLoading { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        IsLoading = true;
+        await Task.Delay(1000);
+        await CatetogoryDetail();
+        IsLoading = false;
+
+    }
+
+    private async Task CatetogoryDetail()
+    {
+        categoriaById = await _CategoryServices.GetCategoryById(id); 
+    }
+
+}
+
