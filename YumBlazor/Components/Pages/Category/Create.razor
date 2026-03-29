@@ -1,29 +1,31 @@
 ﻿@page "/category/create"
+@page "/Category/Edit/{id:int}"
 @inject ICategoryServices _categoriaServices
 @inject NavigationManager NavigationManager;
 
 <div class="col-4 offset-md-2 col-md-4 border">
     <div class="text-center pt-4">
-        <h2 class="text-success">Crear Categoria</h2>
+        <h2 class="text-success">Manage Categoria</h2>
         <hr />
     </div>
     <div class="mx-2" px-2>
-        <EditForm FormName="AddCategory" Model="NuevaCategoria" OnValidSubmit="HandleCreate">
+        <EditForm FormName="AddCategory" Model="Categoria" OnValidSubmit="HandleCreate">
             <DataAnnotationsValidator></DataAnnotationsValidator>
             @*   <ValidationSummary></ValidationSummary> *@
             <div class="form-group py-2">
                 <label for="name">Nombre de la categoria</label>
-                <InputText id="name" class="form-control" placeholder="Entre Nombre Nueva Categoria" @bind-Value="NuevaCategoria.Name" />
-                <ValidationMessage For="@(() => NuevaCategoria.Name)"></ValidationMessage>
+                <InputText id="name" class="form-control" placeholder="" @bind-Value="Categoria.Name" />
+                <ValidationMessage For="@(() =>Categoria.Name)"></ValidationMessage>
             </div>
 
-            <button class="btn btn-primary m-3  style" width:200px" type="submit">Create</button>
+            <button class="btn btn-primary m-3  style" width:200px" type="submit">@(id > 0 ? "Edit" : "Create")</button>
+            @* <button class="btn btn-primary m-3  style" width:200px" type="submit">Create</button> *@
             <p class=" text-success">@(IsLoading is true ? "Processing..." : "")</p>
         </EditForm>
     </div>
     <div class="nav-item px-3">
         <a href="/Category/CategoryList" >
-            <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Back to Category List
+             Back to Category List
         </a>
     </div>
 </div>
@@ -31,30 +33,53 @@
    
 
 
-
-
-
-
-
 @code {
 
     [SupplyParameterFromForm(FormName = "AddCategory")]
-    private Category NuevaCategoria { get; set; } = new();
+    private Category Categoria { get; set; } = new();
     public bool IsLoading { get; set; }
+    [Parameter]
+    public int id { get; set; }
+     protected override async Task OnInitializedAsync()
+    {
+        if (id > 0)
+        {
+            await Task.Delay(50);
+            await CatetogoryById();
+        }
+    }
 
     protected  async Task HandleCreate()
     {
         IsLoading = true;
         await Task.Delay(1000);
-        await CatetogoryCreate();
-        NavigateToCategoryList();
+        if (id > 0)
+        {
+            // await CatetogoryById();
+            // await Task.Delay(50);
+            await CatetogoryUpdate();
+        }
+        else
+        {
+            await CatetogoryCreate();
+        } 
         IsLoading = false;
+        NavigateToCategoryList();
+      
 
+    }
+    private async Task CatetogoryById()
+    {
+        Categoria = await _categoriaServices.GetCategoryById(id);
     }
 
     private async Task CatetogoryCreate()
     {
-        await _categoriaServices.AddCategory(NuevaCategoria);
+        await _categoriaServices.AddCategory(Categoria);
+    }
+    private async Task CatetogoryUpdate()
+    {
+        await _categoriaServices.UpdateCategory(Categoria);
     }
     private void NavigateToCategoryList()
     {

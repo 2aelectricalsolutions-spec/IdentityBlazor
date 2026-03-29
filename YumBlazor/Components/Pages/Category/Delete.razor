@@ -1,6 +1,7 @@
 ﻿@page "/category/delete/{id:int}"
 @inject ICategoryServices _CategoryServices;
 @inject NavigationManager NavigationManager;
+@inject IJSRuntime _jsrunTime
 <h3>Delete Categoria</h3>
 
 <div>
@@ -23,6 +24,11 @@
     </dl>
 </div>
 <button class="btn btn-primary m-3  style" width:200px" @onclick="HandleDelete">delete</button>
+<div class="nav-item px-3">
+    <a href="/Category/CategoryList">
+         Back to Category List
+    </a>
+</div>
 <p class=" text-success">@(IsProcessing is true ? "Processing..." : "")</p>
 
 @code {
@@ -39,10 +45,7 @@
 
     }
 
-    private async Task CatetogoryById()
-    {
-        categoriaToDelete = await _CategoryServices.GetCategoryById(id);
-    }
+    
     private async Task HandleDelete()
     {
         IsProcessing = true;
@@ -53,6 +56,11 @@
         
     }
 
+    private async Task CatetogoryById()
+    {
+        categoriaToDelete = await _CategoryServices.GetCategoryById(id);
+    }
+
     private async Task CatetogoryDelete()
     {
         await _CategoryServices.DeleteCategory(id);
@@ -61,5 +69,17 @@
     {
         NavigationManager.NavigateTo("/Category/CategoryList");
     }
+
+    private async Task ShowSuccess()
+    {
+        await _jsrunTime.InvokeVoidAsync("showToaster", "This is a success message!", "Success");
+        // await _jsrunTime.ToastrSuccess("Success Notification");
+    }
+    private async Task ShowError()
+    {
+        // await _jsrunTime.InvokeVoidAsync("showToaster", "This is an error message!", "Error");
+        // await _jsrunTime.ToastrError("This is an error message!!");
+    }
+
 
 }

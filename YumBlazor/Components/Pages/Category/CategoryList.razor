@@ -15,13 +15,13 @@
     <div class=" Loading-bar-container">
         <progress class="progress is-small is-primary" max="100">5%</progress>
     </div>
-    
-
 }
-else
+
+
+@if(Index.Any())
 {
-    <div class="col-1 text-center">
-        <button class="btn btn-sm btn-secondary" @onclick="AddNew">Add new Category</button>
+    <div class="col-1 ">
+        <button class="btn btn-lg btn-secondary" style="width:200px" @onclick="AddNew"><i class="bi bi-plus-square"></i> Add Category</button>
    </div>
     <hr />
    
@@ -49,29 +49,47 @@ else
                         @item.Name
                     </td>
                     <td>
-                        <a href="/Category/Edit" asp-route-id="@item.CategoryId">Edit</a> |
-                        <a href="/Category/Detail/@item.CategoryId">Details</a> |
-                        <a href="/Category/Delete/@item.CategoryId">Delete</a>
+                        <a href="@($"Category/Edit/{item.CategoryId}")">Edit</a> |
+                        <a href="Category/Detail/@item.CategoryId">Details</a> |
+                        <a href="Category/Delete/@item.CategoryId">Delete</a>
                     </td>
                 </tr>                                                                                                               
             }
         </tbody>
     </table>
 }
+@* else
+{
+    <p>There is nothing here!!!!</p>
+} *@
 
 
 
 @code {
-    public bool IsLoading{ get; set; }
+    public bool IsLoading { get; set; } = true;
     public IEnumerable<Category> Index { get; set; } = new List<Category>();
 
 
     protected override async Task OnInitializedAsync()
     {
-        IsLoading = true;
-        await Task.Delay(1000);
-        await LoadCategories();
-        IsLoading = false;
+        // IsLoading = true;
+        // await Task.Delay(900);
+        // await LoadCategories();
+        // IsLoading = false;
+        //IsLoading = true;
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)//si el componente se renderiza por primera ves entonces ejecuto el metodo LoadCategories()
+        {
+            
+            // IsLoading = false;
+            await LoadCategories();
+            IsLoading = false;
+            StateHasChanged();// Actualizar UI,con esto actualizo el valor de mis variables indicando que el estado a cambiado ,UI has updated.
+        }
+
+        
     }
     private async Task LoadCategories()
     {

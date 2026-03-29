@@ -1,0 +1,62 @@
+﻿@* @page "/Category/Edit/{id:int}" *@
+@inject ICategoryServices CategoryServices
+@inject NavigationManager NavigationManager;
+<h3>update</h3>
+<div>
+ <EditForm FormName="Edit-Category" Model="categoriaToUpdate" OnValidSubmit="HandleUpdate">
+            <DataAnnotationsValidator></DataAnnotationsValidator>
+            @*   <ValidationSummary></ValidationSummary> *@
+            <div class="form-group py-2">
+                <label for="name">Nombre de la categoria</label>
+                <InputText id="name" class="form-control" placeholder="Entre Nombre Nueva Categoria" @bind-Value="categoriaToUpdate.Name" />
+                <ValidationMessage For="@(() => categoriaToUpdate.Name)"></ValidationMessage>
+            </div>
+
+            <button class="btn btn-primary m-3  style" width:200px" type="submit">Edit</button>
+            <p class=" text-success">@(IsProcessing is true ? "Processing..." : "")</p>
+        </EditForm>
+</div>
+    <div class="nav-item px-3">
+        <a href="/Category/CategoryList" >
+             Back to Category List
+        </a>
+    </div>
+
+
+@code {
+   
+    [Parameter]
+    public int id { get; set; }
+    private Category categoriaToUpdate { get; set; } = new();
+    public bool IsProcessing { get; set; }
+    protected override async Task OnInitializedAsync()
+    {
+
+        await Task.Delay(50);
+        await CatetogoryById();
+
+
+    }
+    private async Task CatetogoryById()
+    {
+        categoriaToUpdate = await CategoryServices.GetCategoryById(id);
+    }
+    private async Task HandleUpdate()
+    {
+        IsProcessing = true;
+        await Task.Delay(1000);
+        await CatetogoryUpdate();
+        NavigateToCategoryList();
+        IsProcessing = false;
+    }
+    private async Task CatetogoryUpdate()
+    {
+        await CategoryServices.UpdateCategory(categoriaToUpdate);
+    }
+    private void NavigateToCategoryList()
+    {
+        NavigationManager.NavigateTo("/Category/CategoryList");
+    }   
+
+
+}
