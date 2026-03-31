@@ -1,0 +1,22 @@
+﻿@page "/toastr-samples"
+@inject IJSRuntime _jsrunTime
+<h3>ToastrSamples</h3>
+<button class="btn btn-primary m-3  style" width:200px" @onclick="ShowAlert">ShowSuccess</button>
+
+@code {
+
+    private async Task ShowSuccess()
+    {
+        await _jsrunTime.InvokeVoidAsync("show", "This is a success message!","Success");
+        //await _jsrunTime.ToastrSuccess("Success Notification");
+    }
+    private async Task ShowAlert()
+    {
+        await _jsrunTime.InvokeVoidAsync("showMessage", "Something might be wrong!");
+    }
+    // private async Task Showarning()
+    // {
+    //     await _jsrunTime.InvokeVoidAsync("showWarning");
+    // }
+
+}

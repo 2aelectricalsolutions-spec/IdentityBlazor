@@ -82,14 +82,14 @@
     {
         if (firstRender)//si el componente se renderiza por primera ves entonces ejecuto el metodo LoadCategories()
         {
-            
+
             // IsLoading = false;
             await LoadCategories();
             IsLoading = false;
             StateHasChanged();// Actualizar UI,con esto actualizo el valor de mis variables indicando que el estado a cambiado ,UI has updated.
         }
 
-        
+
     }
     private async Task LoadCategories()
     {
@@ -98,6 +98,7 @@
         //     Index = CategoryServices.GetCategories().ToList() ;
         // });
         Index = await _CategoryServices.GetCategories();
+       
     }
 
     private void AddNew()

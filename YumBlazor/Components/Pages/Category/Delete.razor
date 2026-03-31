@@ -24,6 +24,7 @@
     </dl>
 </div>
 <button class="btn btn-primary m-3  style" width:200px" @onclick="HandleDelete">delete</button>
+
 <div class="nav-item px-3">
     <a href="/Category/CategoryList">
          Back to Category List
@@ -67,19 +68,23 @@
     }
     private void NavigateToCategoryList()
     {
-        NavigationManager.NavigateTo("/Category/CategoryList");
+        NavigationManager.NavigateTo("/Category/CategoryList",forceLoad:true);
     }
 
-    private async Task ShowSuccess()
-    {
-        await _jsrunTime.InvokeVoidAsync("showToaster", "This is a success message!", "Success");
-        // await _jsrunTime.ToastrSuccess("Success Notification");
-    }
-    private async Task ShowError()
-    {
-        // await _jsrunTime.InvokeVoidAsync("showToaster", "This is an error message!", "Error");
-        // await _jsrunTime.ToastrError("This is an error message!!");
-    }
-
+    // private async Task ShowSuccess()
+    // {
+    //     await _jsrunTime.InvokeVoidAsync("showToaster", "This is a success message!");
+    //     //await _jsrunTime.ToastrSuccess("Success Notification");
+    // }
+    // private async Task ShowError()
+    // {
+    //     await _jsrunTime.InvokeVoidAsync("showWarning");
+    //     // await _jsrunTime.ToastrError("This is an error message!!");
+    // }
+    // private async Task ShowWarning()
+    // {
+    //     await _jsrunTime.InvokeVoidAsync("showaMessage", "Are u sure u want to s");
+    //     // await _jsrunTime.ToastrSuccess("Success Notification");
+    // }
 
 }

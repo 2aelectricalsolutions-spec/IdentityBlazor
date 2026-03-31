@@ -2,6 +2,8 @@
 @page "/Category/Edit/{id:int}"
 @inject ICategoryServices _categoriaServices
 @inject NavigationManager NavigationManager;
+@inject IJSRuntime JSRuntime
+@using System.Threading;
 
 <div class="col-4 offset-md-2 col-md-4 border">
     <div class="text-center pt-4">
@@ -23,10 +25,16 @@
             <p class=" text-success">@(IsLoading is true ? "Processing..." : "")</p>
         </EditForm>
     </div>
-    <div class="nav-item px-3">
-        <a href="/Category/CategoryList" >
+    <div class="nav-item px-3 justify-content-around">
+        @* <a href="/Category/CategoryList" >
              Back to Category List
-        </a>
+        </a> *@
+      
+        <button class="btn btn-link  m-3  style" width:200px" @onclick="NavigateToCategoryList">Bact to list</button>
+        <a href="" @onclick=NavigateToCategoryList" class="is-link">Bact to list2></a>
+        <a href="" @onclick="@NavigateToCategoryList">Bact to list3></a>
+        <a href="" @onclick="() => NavigateToCategoryList()">Bact to list4></a>
+        
     </div>
 </div>
     
@@ -40,12 +48,14 @@
     public bool IsLoading { get; set; }
     [Parameter]
     public int id { get; set; }
-     protected override async Task OnInitializedAsync()
+    // public string Url = "/Category/CategoryList";
+    protected override async Task OnInitializedAsync()
     {
         if (id > 0)
         {
-            await Task.Delay(50);
-            await CatetogoryById();
+
+            // await CatetogoryById();
+            Categoria = await _categoriaServices.GetCategoryById(id);
         }
     }
 
@@ -54,37 +64,66 @@
         IsLoading = true;
         await Task.Delay(1000);
         if (id > 0)
-        {
-            // await CatetogoryById();
-            // await Task.Delay(50);
-            await CatetogoryUpdate();
+        {         
+            // await CatetogoryToUpdate();
+            await _categoriaServices.UpdateCategory(Categoria);
+            await JSRuntime.InvokeVoidAsync("showToaster", "Category Update suceess!", "Success");
         }
         else
         {
-            await CatetogoryCreate();
+            // await CatetogoryCreate();
+            await _categoriaServices.AddCategory(Categoria);
+            await JSRuntime.InvokeVoidAsync("showToaster", "Category add success!", "Success");
+           
+
         } 
         IsLoading = false;
-        NavigateToCategoryList();
-      
-
-    }
-    private async Task CatetogoryById()
-    {
-        Categoria = await _categoriaServices.GetCategoryById(id);
-    }
-
-    private async Task CatetogoryCreate()
-    {
-        await _categoriaServices.AddCategory(Categoria);
-    }
-    private async Task CatetogoryUpdate()
-    {
-        await _categoriaServices.UpdateCategory(Categoria);
-    }
-    private void NavigateToCategoryList()
-    {
+       
+        // await NavigateToCategoryList();
         NavigationManager.NavigateTo("/Category/CategoryList");
+        
     }
+    // private async Task CatetogoryById()
+    // {
+    //     Categoria = await _categoriaServices.GetCategoryById(id);
+    // }
+
+    // private async Task CatetogoryCreate()
+    // {
+    //     await _categoriaServices.AddCategory(Categoria);
+    // }
+    // private async Task CatetogoryToUpdate()
+    // {
+    //     await _categoriaServices.UpdateCategory(Categoria);
+    // }
+    private async Task NavigateToCategoryList()
+    {
+         NavigationManager.NavigateTo("/Category/CategoryList", forceLoad: true);        
+    }
+
+    private async Task ShowSuccess()
+    {
+        //await JSRuntime.InvokeVoidAsync("showToaster", "Category add success!", "Success");
+        await JSRuntime.ToastrSuccess("Category add success");
+    }
+        
+  
+    // private async Task Reload()
+    // {
+    //     await JSRuntime.InvokeVoidAsync("location.reload");
+    // }
+
+    // public static void ReloadPage(this NavigationManager manager)
+    // {
+    //    manager.NavigateTo(manager.Uri, true);
+    // }
 
 
 }
+@* <a href="@(NavigationManager.GetUriWithQueryParameters("Account/Register", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))">Register as a new user</a> *@
+@* @code {
+    private void ReloadPage()
+    {
+        NavigationManager.NavigateTo(NavigationManager.Uri, forceLoad: true);
+    }
+} *@
